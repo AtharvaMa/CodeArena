@@ -44,6 +44,24 @@ public class Problem {
     @Column(nullable = false)
     private Integer memoryLimitMb = 256;
 
+    @Column(columnDefinition = "TEXT")
+    private String boilerplateJava;
+
+    @Column(columnDefinition = "TEXT")
+    private String boilerplatePython;
+
+    @Column(columnDefinition = "TEXT")
+    private String boilerplateCpp;
+
+    @Column(columnDefinition = "TEXT")
+    private String driverJava;
+
+    @Column(columnDefinition = "TEXT")
+    private String driverPython;
+
+    @Column(columnDefinition = "TEXT")
+    private String driverCpp;
+
     @OneToMany(mappedBy = "problem", cascade = CascadeType.ALL)
     private List<TestCase> testCases;
 

@@ -12,5 +12,8 @@ public class ProblemDto {
     private String difficulty;
     private String timeComplexity;
     private String spaceComplexity;
+    private String boilerplateJava;
+    private String boilerplatePython;
+    private String boilerplateCpp;
     private List<TestCaseDto> testCases;
 }

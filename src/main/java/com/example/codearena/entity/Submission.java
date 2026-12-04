@@ -33,6 +33,17 @@ public class Submission {
 
     private Integer memoryUsedMb;
 
+    @Column(columnDefinition = "TEXT")
+    private String actualOutput;
+
+    @Column(columnDefinition = "TEXT")
+    private String expectedOutput;
+
+    @Column(columnDefinition = "TEXT")
+    private String errorMessage;
+
+    private Integer failedTestCaseIndex;
+
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
