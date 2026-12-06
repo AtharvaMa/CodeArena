@@ -23,7 +23,6 @@ public class ExecutionService {
 
     private final SubmissionRepo submissionRepo;
     private final RestTemplate restTemplate;
-    private final CodeWrapperService codeWrapperService;
 
     private final String JDOODLE_URL = "https://api.jdoodle.com/v1/execute";
 
@@ -43,20 +42,9 @@ public class ExecutionService {
         boolean allPassed = true;
         int testCaseIndex = 0;
 
+        String finalCode = submission.getCode() != null ? submission.getCode().replace("\u00A0", " ") : "";
+
         for (TestCase testCase : testCases) {
-
-            String lang = submission.getLanguage().toUpperCase().trim();
-
-            // Pick the driver template for this problem + language (can be null, wrapCode will handle fallback)
-            String driverCode = switch (lang) {
-                case "JAVA" -> problem.getDriverJava();
-                case "PYTHON" -> problem.getDriverPython();
-                case "CPP" -> problem.getDriverCpp();
-                default -> null;
-            };
-
-            // Wrap user code dynamically
-            String finalCode = codeWrapperService.wrapCode(submission.getCode(), driverCode, lang, problem.getTitle());
             System.out.println("--- Submitting to JDoodle for test case " + (testCaseIndex + 1) + " ---");
 
             // 1. Prepare the JDoodle JSON Payload

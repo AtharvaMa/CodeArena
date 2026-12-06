@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 public class ProblemService {
 
     private final ProblemRepo problemRepo;
-    private final CodeWrapperService codeWrapperService;
 
     public Problem createProblem(Problem problem) {
         problem.setCreatedAt(LocalDateTime.now());
@@ -58,20 +57,6 @@ public class ProblemService {
                         .build())
                 .collect(Collectors.toList()) : List.of();
 
-        String bpJava = problem.getBoilerplateJava();
-        String bpPython = problem.getBoilerplatePython();
-        String bpCpp = problem.getBoilerplateCpp();
-
-        if (bpJava == null || bpJava.isBlank()) {
-            bpJava = codeWrapperService.getDefaultBoilerplate("JAVA", problem.getTitle());
-        }
-        if (bpPython == null || bpPython.isBlank()) {
-            bpPython = codeWrapperService.getDefaultBoilerplate("PYTHON", problem.getTitle());
-        }
-        if (bpCpp == null || bpCpp.isBlank()) {
-            bpCpp = codeWrapperService.getDefaultBoilerplate("CPP", problem.getTitle());
-        }
-
         return ProblemDto.builder()
                 .id(problem.getId())
                 .title(problem.getTitle())
@@ -79,9 +64,9 @@ public class ProblemService {
                 .difficulty(problem.getDifficulty().name())
                 .timeComplexity(problem.getTimeComplexity())
                 .spaceComplexity(problem.getSpaceComplexity())
-                .boilerplateJava(bpJava)
-                .boilerplatePython(bpPython)
-                .boilerplateCpp(bpCpp)
+                .boilerplateJava(problem.getBoilerplateJava())
+                .boilerplatePython(problem.getBoilerplatePython())
+                .boilerplateCpp(problem.getBoilerplateCpp())
                 .testCases(visibleTestCases)
                 .build();
     }
