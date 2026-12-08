@@ -48,6 +48,10 @@ public class User {
     @Column(nullable = false)
     private Integer rating = 0;
 
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean emailVerified = false;
+
     @Builder.Default // 🔥 Add this
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

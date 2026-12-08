@@ -48,6 +48,11 @@ public class JwtFilter extends OncePerRequestFilter {
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(username);
 
+            if (!userDetails.isEnabled()) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Email address is not verified");
+                return;
+            }
+
             UsernamePasswordAuthenticationToken authToken =
                     new UsernamePasswordAuthenticationToken(
                             userDetails,

@@ -1,62 +1,77 @@
 package com.example.codearena.controller;
 
-
-import com.example.codearena.entity.Role;
+import com.example.codearena.dto.LoginRequestDto;
+import com.example.codearena.dto.RegisterRequestDto;
 import com.example.codearena.entity.User;
-import com.example.codearena.repository.UserRepository;
-import com.example.codearena.security.JwtService;
+import com.example.codearena.services.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final AuthService authService;
 
     @PostMapping("/register")
-    public String register(@RequestBody User user) {
-        System.out.println("REGISTER HIT");
+    public ResponseEntity<Map<String, Object>> register(@Valid @RequestBody RegisterRequestDto request) {
+        User user = authService.register(request);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("message", "Registration successful! Please check your email to verify your account before signing in.");
+        body.put("email", user.getEmail());
+        body.put("verificationRequired", true);
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
+    }
 
-        // 1. Hash the password
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+    @GetMapping("/verify-email")
+    public ResponseEntity<Map<String, Object>> verifyEmail(@RequestParam("token") String token) {
+        authService.verifyEmail(token);
+        return ResponseEntity.ok(Map.of(
+                "message", "Email verified successfully! You can now sign in.",
+                "verified", true
+        ));
+    }
 
-        // 2. Set default values that aren't in the JSON payload
-        user.setRole(Role.USER);
-        user.setRating(0);                              // 🔥 Add this to prevent 'rating cannot be null'
-        user.setCreatedAt(LocalDateTime.now());         // 🔥 Add this to fix the 'created_at' error
-
-        // 3. Save to database
-        userRepository.save(user);
-
-        return "User registered successfully";
+    @PostMapping("/resend-verification")
+    public ResponseEntity<Map<String, Object>> resendVerification(@RequestBody Map<String, String> payload) {
+        String message = authService.resendVerification(payload.get("email"));
+        return ResponseEntity.ok(Map.of("message", message));
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody User user) {
+    public ResponseEntity<String> login(@Valid @RequestBody LoginRequestDto request) {
+        String token = authService.login(request);
+        return ResponseEntity.ok(token);
+    }
 
-        User existingUser =
-                userRepository.findByUsername(user.getUsername())
-                        .orElseThrow();
-
-        if (!passwordEncoder.matches(
-                user.getPassword(),
-                existingUser.getPassword())) {
-
-            throw new RuntimeException("Invalid credentials");
+    @ExceptionHandler(AuthService.AuthException.class)
+    public ResponseEntity<Map<String, Object>> handleAuthException(AuthService.AuthException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("message", ex.getMessage());
+        body.put("code", ex.getCode());
+        if (ex.getEmail() != null) {
+            body.put("email", ex.getEmail());
         }
+        return ResponseEntity.status(ex.getStatus()).body(body);
+    }
 
-        return jwtService.generateToken(
-                existingUser.getUsername()
-        );
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidationException(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(err -> err.getDefaultMessage())
+                .orElse("Invalid request payload.");
+        return ResponseEntity.badRequest().body(Map.of(
+                "message", message,
+                "code", "VALIDATION_ERROR"
+        ));
     }
 }
