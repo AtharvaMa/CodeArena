@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/submissions")
 @RestController
 public class SubmissionController {

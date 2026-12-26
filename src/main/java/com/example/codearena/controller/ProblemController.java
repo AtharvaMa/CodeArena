@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/problems")
-@CrossOrigin(origins = "http://localhost:5173")
 @RequiredArgsConstructor
 public class ProblemController {
 

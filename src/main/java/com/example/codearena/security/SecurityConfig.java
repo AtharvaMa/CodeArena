@@ -1,5 +1,6 @@
 package com.example.codearena.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,9 @@ import java.util.List; // 🔥 Added import
 @Configuration
 public class SecurityConfig {
 
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -32,9 +36,11 @@ public class SecurityConfig {
                 // 🔥 1. Add CORS configuration right here at the filter level
                 .cors(cors -> cors.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of(
+                    config.setAllowedOriginPatterns(List.of(
                             "http://localhost:5173",
-                            "https://e1f0081c-f804-46ed-bc20-2e97b404f37a.lovableproject.com"
+                            "https://e1f0081c-f804-46ed-bc20-2e97b404f37a.lovableproject.com",
+                            "https://*.vercel.app",
+                            frontendUrl
                     ));
 
                     // Allow Vite React app

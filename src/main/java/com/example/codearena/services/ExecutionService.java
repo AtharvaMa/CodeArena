@@ -6,6 +6,7 @@ import com.example.codearena.entity.TestCase;
 import com.example.codearena.entity.Verdict;
 import com.example.codearena.repository.SubmissionRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,11 +25,14 @@ public class ExecutionService {
     private final SubmissionRepo submissionRepo;
     private final RestTemplate restTemplate;
 
-    private final String JDOODLE_URL = "https://api.jdoodle.com/v1/execute";
+    @Value("${JDOODLE_ENDPOINT}")
+    private String JDOODLE_URL;
 
-    // 🔥 Paste your JDoodle credentials here
-    private final String CLIENT_ID = "e602b4dd6b86febffddb82820750f066";
-    private final String CLIENT_SECRET = "bf044be48730c970793072cc1549244aeface90a03114bd549292d35cbedd346";
+    //your JDoodle credentials here
+    @Value("${CLIENT_ID}")
+    private String CLIENT_ID;
+    @Value("${CLIENT_SECRET}")
+    private String CLIENT_SECRET;
 
     public Submission executeSubmission(Long submissionId) {
         Submission submission = submissionRepo.findById(submissionId)
