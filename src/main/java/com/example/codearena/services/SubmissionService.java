@@ -22,6 +22,12 @@ public class SubmissionService {
     private final ProblemRepo problemRepo;
     private final UserRepository userRepository;
 
+
+    public Submission getSubmissionById(Long id) {
+        return submissionRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Submission not found"));
+    }
+
     public Submission submitCode(SubmissionRequestDto request) {
         // 🔥 Use the ID from the request instead of SecurityContextHolder
         User user = userRepository.findById(request.getUserId())

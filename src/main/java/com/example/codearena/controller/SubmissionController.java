@@ -24,13 +24,12 @@ public class SubmissionController {
 
     @PostMapping
     public ResponseEntity<Submission> submitCode(@RequestBody SubmissionRequestDto request) {
-        // 1. This saves it to the DB as PENDING and keeps a copy in Java memory
+        // Save as PENDING; SubmissionDispatcher picks it up asynchronously
         Submission savedSubmission = submissionService.submitCode(request);
-
-        // 2. This goes to the DB, updates the DB row to PASSED/FAILED
-        Submission finishedSubmission=executionService.executeSubmission(savedSubmission.getId());
-
-        // 3. This returns the ORIGINAL Java memory copy to Postman!
-        return ResponseEntity.ok(finishedSubmission);
+        return ResponseEntity.accepted().body(savedSubmission);
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<Submission> getSubmission(@PathVariable Long id) {
+        return ResponseEntity.ok(submissionService.getSubmissionById(id));
     }
 }

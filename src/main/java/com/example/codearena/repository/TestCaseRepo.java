@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface TestCaseRepo extends JpaRepository<TestCase, Long>{
     List<TestCase> findByProblem(Problem problem);
+    List<TestCase> findByProblemId(Long problemId);
 }

@@ -26,7 +26,7 @@ public class Submission {
     private String language;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "VARCHAR(20)")
     private Verdict verdict;
 
     private Integer executionTimeMs;
